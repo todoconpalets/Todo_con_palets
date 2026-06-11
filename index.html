@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todo con Palets | Gestión</title>
+  <link rel="icon" type="image/jpeg" href="./logo-todo-con-palet.jpg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <main class="content">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <img src="./logo-todo-con-palet.jpg" alt="Logo Todo con Palets" class="brand-logo" />
+          <div>
+            <h1>Todo con Palets</h1>
+            <p>Ventas, inventarios y finanzas</p>
+          </div>
+        </div>
+      </header>
+
+      <section id="ventas-productos" class="panel active">
+        <h2>Ventas / Venta de productos</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Local de venta</th>
+                <th>Cantidad</th>
+                <th>Valor unitario</th>
+                <th>Valor neto</th>
+                <th>IVA débito</th>
+                <th>Valor total</th>
+                <th>IVA / Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="salesRows"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4"><b>Totales</b></td>
+                <td id="salesTotalNet">$0</td>
+                <td id="salesTotalIva">$0</td>
+                <td id="salesTotalGross">$0</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="actions">
+          <button id="btnAddSaleRow">Agregar producto</button>
+          <button id="btnSaveSale" class="primary">Guardar venta</button>
+        </div>
+        <p id="salesMsg" class="msg"></p>
+      </section>
+
+      <section id="inventario-creador" class="panel">
+        <h2>Inventarios / Creador de productos terminados</h2>
+        <div class="inline-fields">
+          <label>Nombre del producto
+            <input id="builderProductName" type="text" placeholder="Ej: Tabla premium" />
+          </label>
+          <label>Cantidad a crear
+            <input id="builderProductQty" type="number" min="0" step="1" value="0" />
+          </label>
+          <label>Costo láser / logo
+            <input id="builderLaserCost" type="text" inputmode="decimal" value="0" />
+          </label>
+          <label>Tienda
+            <select id="builderStore">
+              <option value="Pica">Pica</option>
+              <option value="San Pedro de Atacama">San Pedro de Atacama</option>
+              <option value="Tienda" selected>Tienda</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Materia prima</th>
+                <th>Cantidad</th>
+                <th>Unidad</th>
+                <th>Valor unitario</th>
+                <th>Valor total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="builderRows"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4"><b>Costo total del lote</b></td>
+                <td id="builderGrandTotal">$0</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td colspan="4"><b>Costo por unidad</b></td>
+                <td id="builderUnitTotal">$0</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="actions">
+          <button id="btnAddBuilderRow">Agregar materia prima</button>
+          <button id="btnSaveProduct" class="primary">Guardar producto terminado</button>
+          <button id="btnGoSale" class="ghost">Enviar a venta de productos</button>
+        </div>
+        <p id="builderMsg" class="msg"></p>
+      </section>
+
+      <section id="ventas-venta" class="panel">
+        <h2>Ventas / Fijación de precio</h2>
+        <div class="inline-fields pricing-selector">
+          <label>Producto terminado
+            <select id="pricingProductSelect"></select>
+          </label>
+        </div>
+        <div id="pricingRows" class="pricing-list"></div>
+        <p id="pricingMsg" class="msg"></p>
+      </section>
+
+      <section id="inventario-mp" class="panel">
+        <h2>Inventarios / Inventario materia prima</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Unidad</th>
+                <th>Valor unitario</th>
+                <th>Modo</th>
+                <th>Valor neto</th>
+                <th>IVA crédito</th>
+                <th>Valor total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="purchaseRows"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="5"><b>Totales compra</b></td>
+                <td id="purchaseTotalNet">$0</td>
+                <td id="purchaseTotalIva">$0</td>
+                <td id="purchaseTotalGross">$0</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="actions">
+          <button id="btnAddPurchaseRow">Agregar compra</button>
+          <button id="btnSavePurchase" class="primary">Guardar compras e ingresar a inventario</button>
+        </div>
+        <p id="purchaseMsg" class="msg"></p>
+
+        <h3>Stock materia prima</h3>
+        <div class="inventory-value-card">
+          <span>Valor total inventario de materia prima</span>
+          <b id="rawInventoryValue">$0</b>
+        </div>
+        <div class="actions inventory-edit-actions">
+          <button id="btnEditRawInventory">Editar inventario</button>
+          <button id="btnSaveRawInventory" class="primary" hidden>Guardar inventario</button>
+          <button id="btnCancelRawInventory" class="ghost" hidden>Cancelar</button>
+        </div>
+        <div id="rawInventory" class="simple-list"></div>
+      </section>
+
+      <section id="inventario-pt" class="panel">
+        <h2>Inventarios / Inventario productos terminados</h2>
+        <div class="inline-fields inventory-filter">
+          <label>Filtrar por tienda
+            <select id="finishedStoreFilter">
+              <option value="all">Todas las tiendas</option>
+              <option value="Pica">Pica</option>
+              <option value="San Pedro de Atacama">San Pedro de Atacama</option>
+              <option value="Tienda">Tienda</option>
+            </select>
+          </label>
+        </div>
+        <div class="inventory-value-card">
+          <span>Valor total inventario de productos terminados</span>
+          <b id="finishedInventoryValue">$0</b>
+          <small>Valorizado según costo de producción</small>
+        </div>
+        <div id="finishedInventory" class="simple-list"></div>
+        <p id="finishedInventoryMsg" class="msg"></p>
+      </section>
+
+      <section id="finanzas-estado" class="panel">
+        <h2>Finanzas / Estado de resultado</h2>
+        <div class="inline-fields">
+          <label>Desde <input id="finFrom" type="date" /></label>
+          <label>Hasta <input id="finTo" type="date" /></label>
+          <button id="btnRunFinance">Actualizar</button>
+        </div>
+        <div id="ivaSummaryState" class="iva-summary"></div>
+        <div id="financeBoard" class="finance-grid"></div>
+      </section>
+
+      <section id="finanzas-facturas" class="panel">
+        <h2>Finanzas / Facturas e IVA</h2>
+        <div id="ivaSummaryMain" class="iva-summary"></div>
+
+        <div class="invoice-grid">
+          <div class="invoice-card">
+            <h3>Factura de venta</h3>
+            <div class="inline-fields invoice-fields">
+              <label>Fecha <input id="invoiceSaleDate" type="date" /></label>
+              <label>Folio <input id="invoiceSaleNumber" type="text" placeholder="Ej: FV-1001" /></label>
+              <label>Cliente <input id="invoiceSaleClient" type="text" placeholder="Opcional" /></label>
+              <label>Neto <input id="invoiceSaleNet" type="text" inputmode="decimal" value="0" /></label>
+              <button id="btnAddInvoiceSale" class="primary">Guardar factura venta</button>
+            </div>
+            <p id="invoiceSalePreview" class="muted-note"></p>
+            <div id="invoiceSaleList" class="simple-list"></div>
+          </div>
+
+          <div class="invoice-card">
+            <h3>Factura de compra</h3>
+            <div class="inline-fields invoice-fields">
+              <label>Fecha <input id="invoicePurchaseDate" type="date" /></label>
+              <label>Folio <input id="invoicePurchaseNumber" type="text" placeholder="Ej: FC-2001" /></label>
+              <label>Proveedor <input id="invoicePurchaseVendor" type="text" placeholder="Opcional" /></label>
+              <label>Neto <input id="invoicePurchaseNet" type="text" inputmode="decimal" value="0" /></label>
+              <button id="btnAddInvoicePurchase" class="primary">Guardar factura compra</button>
+            </div>
+            <p id="invoicePurchasePreview" class="muted-note"></p>
+            <div id="invoicePurchaseList" class="simple-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="finanzas-otros" class="panel">
+        <h2>Finanzas / Gastos e ingresos no operacionales</h2>
+        <div class="inline-fields">
+          <label>Tipo
+            <select id="otherType">
+              <option value="expense">Gasto no operacional</option>
+              <option value="income">Ingreso no operacional</option>
+            </select>
+          </label>
+          <label>Monto <input id="otherAmount" type="text" inputmode="decimal" value="0" /></label>
+          <label>Fecha <input id="otherDate" type="date" /></label>
+          <label>Detalle <input id="otherNote" type="text" /></label>
+          <button id="btnAddOther" class="primary">Guardar movimiento</button>
+        </div>
+        <div id="otherList" class="simple-list"></div>
+      </section>
+
+      <section id="sistema-respaldo" class="panel">
+        <h2>Sistema / Respaldo de datos</h2>
+        <p class="muted-note">Exporta un archivo JSON con todos los registros o importa un respaldo previo.</p>
+        <div class="actions">
+          <button id="btnExportBackup" class="primary">Exportar respaldo</button>
+          <button id="btnImportBackup">Importar respaldo</button>
+          <input id="backupFileInput" type="file" accept="application/json,.json" hidden />
+        </div>
+        <p id="backupMsg" class="msg"></p>
+      </section>
+    </main>
+
+    <aside class="sidebar right">
+      <h3>Menú</h3>
+      <div class="menu-block">
+        <h4>Ventas</h4>
+        <button data-target="ventas-productos" class="menu-btn active">Venta de productos</button>
+        <button data-target="ventas-venta" class="menu-btn">Fijación de precio</button>
+      </div>
+      <div class="menu-block">
+        <h4>Inventarios</h4>
+        <button data-target="inventario-creador" class="menu-btn">Creador de productos terminados</button>
+        <button data-target="inventario-mp" class="menu-btn">Inventario materia prima</button>
+        <button data-target="inventario-pt" class="menu-btn">Inventario productos terminados</button>
+      </div>
+      <div class="menu-block">
+        <h4>Finanzas</h4>
+        <button data-target="finanzas-estado" class="menu-btn">Estado de resultado</button>
+        <button data-target="finanzas-facturas" class="menu-btn">Facturas e IVA</button>
+        <button data-target="finanzas-otros" class="menu-btn">Gastos / Ingresos</button>
+      </div>
+      <div class="menu-block">
+        <h4>Sistema</h4>
+        <button data-target="sistema-respaldo" class="menu-btn">Respaldo</button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
